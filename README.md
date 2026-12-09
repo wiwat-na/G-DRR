@@ -2,7 +2,7 @@
 
 Code, results and figures for the paper
 
-> **When Should a Label-Free Density Filter Re-rank Fraud Alerts? A Self-Validated Gate for Positive-Unlabelled Detection.** [Authors]. Submitted to *Applied Soft Computing*, 2026.
+> **When Should a Label-Free Density Filter Re-rank Fraud Alerts? A Self-Validated Gate for Positive-Unlabelled Detection.** Wiwat Sriphum and Mehtabhorn Obthong. Submitted to *Applied Soft Computing*, 2026.
 
 Fraud and money-mule detectors are trained with few, late labels, so they are positive-unlabelled (PU) rankers. A label-free density filter that demotes entities in the dense "ordinary" region of the feature space can help such rankers when labels are scarce, but hurts when labels are plentiful and fails when illicit entities sit in dense regions. **G-DRR** decides from training-window PU data alone whether, and how strongly, to apply such a filter:
 
@@ -73,7 +73,7 @@ Multi-threaded LightGBM is not bit-for-bit deterministic, so re-runs can differ 
 
 ```bibtex
 @unpublished{gdrr2026,
-  author = {[Authors]},
+  author = {Sriphum, Wiwat and Obthong, Mehtabhorn},
   title  = {When Should a Label-Free Density Filter Re-rank Fraud Alerts? A Self-Validated Gate for Positive-Unlabelled Detection},
   note   = {Submitted to Applied Soft Computing},
   year   = {2026}
