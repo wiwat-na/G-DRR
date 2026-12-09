@@ -1,0 +1,110 @@
+{
+ "Naive": {
+  "1.0": {
+   "num_leaves": 15,
+   "rounds": 100
+  },
+  "0.1": {
+   "num_leaves": 15,
+   "rounds": 100
+  },
+  "0.01": {
+   "num_leaves": 63,
+   "rounds": 200
+  },
+  "0.05": {
+   "num_leaves": 15,
+   "rounds": 100
+  }
+ },
+ "BaggingPU": {
+  "1.0": {
+   "num_leaves": 15,
+   "rounds": 100
+  },
+  "0.1": {
+   "num_leaves": 255,
+   "rounds": 300
+  },
+  "0.01": {
+   "num_leaves": 63,
+   "rounds": 200
+  },
+  "0.05": {
+   "num_leaves": 255,
+   "rounds": 300
+  }
+ },
+ "Spy2step": {
+  "1.0": {
+   "num_leaves": 15,
+   "rounds": 100
+  },
+  "0.1": {
+   "num_leaves": 15,
+   "rounds": 300
+  },
+  "0.01": {
+   "num_leaves": 63,
+   "rounds": 200
+  },
+  "0.05": {
+   "num_leaves": 15,
+   "rounds": 300
+  }
+ },
+ "InvFL-hard": {
+  "1.0": {
+   "num_leaves": 15,
+   "rounds": 100
+  },
+  "0.1": {
+   "num_leaves": 63,
+   "rounds": 300
+  },
+  "0.01": {
+   "num_leaves": 63,
+   "rounds": 200
+  },
+  "0.05": {
+   "num_leaves": 63,
+   "rounds": 300
+  }
+ },
+ "Random-RN": {
+  "1.0": {
+   "num_leaves": 15,
+   "rounds": 100
+  },
+  "0.1": {
+   "num_leaves": 255,
+   "rounds": 300
+  },
+  "0.01": {
+   "num_leaves": 63,
+   "rounds": 200
+  },
+  "0.05": {
+   "num_leaves": 255,
+   "rounds": 300
+  }
+ },
+ "_meta": {
+  "Naive|1.0": "selected, mean val PU positives 571",
+  "Naive|0.1": "selected, mean val PU positives 57",
+  "Naive|0.01": "fallback (too few validation PU positives)",
+  "BaggingPU|1.0": "selected, mean val PU positives 571",
+  "BaggingPU|0.1": "selected, mean val PU positives 57",
+  "BaggingPU|0.01": "fallback (too few validation PU positives)",
+  "Spy2step|1.0": "selected, mean val PU positives 571",
+  "Spy2step|0.1": "selected, mean val PU positives 57",
+  "Spy2step|0.01": "fallback (too few validation PU positives)",
+  "InvFL-hard|1.0": "selected, mean val PU positives 571",
+  "InvFL-hard|0.1": "selected, mean val PU positives 57",
+  "InvFL-hard|0.01": "fallback (too few validation PU positives)"
+ },
+ "_windows": {
+  "tune_train_end_days": 3.0,
+  "tune_val_end_days": 5.0
+ }
+}
