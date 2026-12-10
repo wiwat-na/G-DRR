@@ -1,0 +1,12 @@
+frozen at: 2026-12-09T07:25:58Z before any revision test run
+40dddf2e3c7dd6ec19d72f9de9cce573422ec811e22acf57b39dae5a9a8d8d8f  PROTOCOL_v2_choice.json
+59176b7fbfc677516a3b5aa58a375bf17b51736b0128810f5393c623b1009318  gate_v2.py
+71acea80270c4e5915161e249ea97ba25eaab703b5bbad566432809ae2b8d7fd  p2_gate_compare.py
+58353a9121f8e15a5f3381a04200672d7100b0a5c2b39ca60ed1ee7161c0c0a6  p2_paysim_gate_compare.py
+342a9dd320e675f76bb3c1a91e0d92ef4b9c8dd45cd69dc4ccaa2040cce613a1  elliptic_gate_compare.py
+2fde25f02cfe2a6894cf7ef30f74257b4f7c5a29adefc974a01a206199f43436  ../analysis/gatecmp_summary.py
+f0f89e18e5ce55682b64180975a78a80a8bc02b4c177d878e512c4a97c32c9d1  ../analysis/gatecmp_choose.py
+amendment 2026-12-09T12:26:21Z: p2_paysim_gate_compare.py crashed on first test run (NameError pos0, before any scenario); one line added, no other change
+6b62308f02e248789796433cb481dae7ec8dd7686d8d20f852ecf5b69b0ebb91  p2_paysim_gate_compare.py
+amendment 2026-12-09T13:03:22Z: p2_gate_compare.py SAR branch crashed (IndexError) before any SAR scenario; fixed to re-draw the discovered set with the scenario seed; main (non-SAR) path unchanged
+0535bea20ed2df8fdaf5166a9ae957804bfbac6f38791e7c8a00a7595441eb53  p2_gate_compare.py

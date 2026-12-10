@@ -1,4 +1,9 @@
-"""G-DRR: gated density re-ranking (self-validated gate). Mirrors choose_lambda() in experiments/p2_grid.py."""
+"""G-DRR: gated density re-ranking (self-validated gate).
+Defaults follow the revised rule chosen in the paper (Section 5.8): 2,000 paired replicates drawn from the same
+sample used for selection. Pass out-of-fold scores of the SAME learner whose test scores you re-rank (e.g. 2-fold
+bagging PU). choose_lambda(..., n_boot=100, max_unl=30_000) with naive out-of-fold scores reproduces the locked v1
+rule (experiments/p2_grid.py). experiments/gate_v2.py has the fast sparse implementation and the other rules
+(block, simultaneous, split) compared in the paper."""
 import numpy as np
 from scipy.stats import rankdata
 
@@ -17,7 +22,7 @@ def pu_average_precision(s, score):
     return float((tp[q == 1] / (np.flatnonzero(q == 1) + 1)).mean())
 
 
-def choose_lambda(z, s, penalty, lambdas=LAMBDAS, n_boot=100, max_unl=30_000, alpha=0.025, seed=0):
+def choose_lambda(z, s, penalty, lambdas=LAMBDAS, n_boot=2000, max_unl=None, alpha=0.025, seed=0):
     """Self-validated gate (Algorithm 1).
     z: out-of-fold scores of a PU learner on the training window; s: PU labels; penalty: D' on the same entities.
     Returns (lambda, info). lambda = 0 means the gate is closed. Uses no test labels."""
@@ -32,7 +37,7 @@ def choose_lambda(z, s, penalty, lambdas=LAMBDAS, n_boot=100, max_unl=30_000, al
     P, U = np.flatnonzero(s == 1), np.flatnonzero(s == 0)
     gains = []
     for _ in range(n_boot):
-        ib = np.concatenate([rng.choice(P, len(P)), rng.choice(U, min(len(U), max_unl))])
+        ib = np.concatenate([rng.choice(P, len(P)), rng.choice(U, len(U) if max_unl is None else min(len(U), max_unl))])
         gains.append(pu_average_precision(s[ib], rz[ib] - lb * d[ib]) - pu_average_precision(s[ib], rz[ib]))
     lo = float(np.quantile(gains, alpha))
     return (lb if lo > 0 else 0.0), dict(gate=int(lo > 0), lam_best=lb, gain_lo=lo)

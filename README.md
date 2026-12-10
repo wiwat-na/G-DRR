@@ -8,7 +8,7 @@ Fraud and money-mule detectors are trained with few, late labels, so they are po
 
 1. **SMR-FLOPTICS** computes a label-free density rank D(x) on sparse, shifted grids (resolutions 25/50/100, two shifts) of a 2-D PCA embedding.
 2. A **graded core penalty** D'(x) = clip((D - q)/(1 - q), 0, 1), with q = 1 - core fraction, penalises only the densest part of the training distribution.
-3. The **gate** picks λ in {0, 0.05, 0.1, 0.2, 0.3, 0.5, 1.0} by PU average precision of out-of-fold scores and switches the filter on only if the 2.5th percentile of a paired bootstrap of the gain is above zero. The test ranking is rank(f(x)) - λ D'(x).
+3. The **gate** picks λ in {0, 0.05, 0.1, 0.2, 0.3, 0.5, 1.0} by PU average precision of out-of-fold scores and switches the filter on only if the 2.5th percentile of a paired bootstrap of the gain is above zero. The test ranking is rank(f(x)) - λ D'(x). The default in `gdrr/` is the revised rule selected in the paper (Section 5.8): out-of-fold scores of the same learner that is re-ranked, and 2,000 replicates drawn from the same sample used for selection. The bound is a conservative decision threshold, not a confidence interval with guaranteed coverage.
 
 The gate is filter-agnostic: `choose_lambda` accepts any penalty in [0, 1] (kNN, DBSCAN, OPTICS, ...).
 
@@ -17,6 +17,7 @@ The gate is filter-agnostic: `choose_lambda` accepts any penalty in [0, 1] (kNN,
 ```bash
 pip install -r requirements.txt
 python examples/quickstart.py
+python -m pytest -q tests      # unit tests (needs pytest): density score, penalty, gate, re-ranking
 ```
 
 ```python
@@ -32,10 +33,12 @@ ranking = rerank(test_scores, graded_penalty(af.density(Z_test)[0], 0.2), lam)
 | Path | Contents |
 |---|---|
 | `gdrr/` | Clean implementation: SMR-FLOPTICS density, graded penalty, gate, re-ranking |
+| `tests/` | Unit tests of `gdrr/` on small synthetic data (`python -m pytest -q tests`) |
 | `prep/` | Data preparation: transaction and graph (SIGN) features for AMLworld, PaySim features, tuning-split windows, PU-only hyper-parameter tuning |
 | `experiments/` | Exact scripts that produced the paper's results, with the shared helpers they import: `common.py` (data loading, PU learners, metrics), `delays.py` (label-delay simulation), `floptics.py` (FLOPTICS, Sriphum et al., 2020), `density_filters.py` (kNN/DBSCAN/OPTICS baselines), `gnn.py` (SIGN features). `p2_grid.py` and `adaptive_floptics.py` are the configuration locked before any test result was computed; `LOCKED_2026-12-08.sha256` holds their hashes (`sha256sum -c`) |
 | `analysis/` | Summary tables, statistics and figure scripts |
 | `results/` | All result CSVs used in the paper (`results/dev/`: tuning-split runs used for design; `results/p0_baselines/`: BaggingPU and ungated density-baseline runs behind Table 6) |
+| `experiments/PROTOCOL_v2*` | Revision protocol for the comparison of gate rules (Section 5.8) and the SAR experiment (Section 5.9), written and hashed before any test run (`PROTOCOL_v2_frozen.sha256`, with logged amendments); `PROTOCOL_v2_choice.json` is the rule chosen on the tuning split |
 | `figures/` | Figures 1-4 (PNG and PDF) |
 | `configs/` | PU-only tuned LightGBM hyper-parameters per dataset |
 
@@ -65,7 +68,12 @@ python analysis/abl_summary.py       # Table 7 -> results/ablation_summary.csv
 python analysis/p0_density.py        # Table 6
 python analysis/figs.py              # Figures 1-3
 python analysis/fig4.py <elliptic_dir>   # Figure 4
+(cd results/revision && python ../../analysis/gatecmp_choose.py)   # rule choice on the tuning split
+python analysis/gatecmp_test.py results/revision results/revision   # Table 8 (Section 5.8)
+python analysis/gatecmp_test.py results/revision results/revision sar   # Table 9 (Section 5.9)
 ```
+
+Revision experiments (gate comparison and SAR labelling): `experiments/p2_gate_compare.py`, `p2_paysim_gate_compare.py`, `elliptic_gate_compare.py` (rules in `gate_v2.py`); per-run outputs in `results/revision/`.
 
 Multi-threaded LightGBM is not bit-for-bit deterministic, so re-runs can differ slightly at the lowest label fraction.
 
