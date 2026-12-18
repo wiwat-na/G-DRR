@@ -130,3 +130,30 @@ def test_rerank_demotes_penalised_and_keeps_order_without_penalty():
     out = rerank(sc, np.array([1.0, 0.0, 0.0, 0.0]), 1.0)
     assert np.argmin(out) == 0                                # penalised top item moves to the bottom
     assert list(np.argsort(-out[1:])) == [0, 1, 2]           # unpenalised items keep their order
+
+
+# ---- round 3 (audit M04): achieved coverage, train-only fit, ties ----
+
+def test_graded_penalty_training_coverage_near_target():
+    """The share of training points with a non-zero graded penalty should be close to core_frac."""
+    X, _, _ = blob_data()
+    for k in (0.1, 0.2, 0.3):
+        D = SMRFLOPTICS(core_frac=k).fit(X).density(X)[0]
+        cov = (graded_penalty(D, k) > 0).mean()
+        assert abs(cov - k) < 0.1, (k, cov)
+
+
+def test_scoring_new_points_does_not_change_the_fitted_model():
+    """Density is fitted on training points only: scoring other points afterwards leaves training densities unchanged."""
+    X, _, rng = blob_data()
+    af = SMRFLOPTICS().fit(X)
+    before = af.density(X)[0].copy()
+    af.density(rng.normal(5, 1, (500, 2)))
+    np.testing.assert_array_equal(before, af.density(X)[0])
+
+
+def test_identical_points_get_identical_density():
+    X, _, _ = blob_data()
+    af = SMRFLOPTICS().fit(X)
+    D = af.density(np.vstack([X[:3], X[:3]]))[0]
+    np.testing.assert_array_equal(D[:3], D[3:])
