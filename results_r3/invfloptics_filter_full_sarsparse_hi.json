@@ -1,0 +1,16 @@
+{
+ "fl_time_s": 1.4436359405517578,
+ "n_clusters": 7,
+ "eps": 1.0,
+ "train_core_frac": 0.22060835128737263,
+ "train_posrate_core": 0.0011661023030520485,
+ "train_posrate_noise": 0.00855319324504026,
+ "train_posrate_all": 0.006923539291518355,
+ "train_pos_share_in_noise": 0.9628438728117185,
+ "test_core_frac": 0.2923229164711214,
+ "test_posrate_core": 0.0019173608307952001,
+ "test_posrate_noise": 0.011929438960153096,
+ "test_posrate_all": 0.009002679081442467,
+ "test_pos_share_in_noise": 0.9377420315758117,
+ "min_pts": 5000
+}
