@@ -13,7 +13,11 @@ PAT = os.environ.get("MULE_PAT", "./raw/HI-Small_Patterns.txt")
 OUT = os.environ.get("MULE_D", "./data")
 RES = os.environ.get("MULE_R", "./results")
 
-df = pd.read_csv(SRC, dtype=str)
+if os.environ.get("MULE_LOWMEM") == "1":     # v3 (Medium): pyarrow-backed strings, same values, far less memory
+    df = pd.concat([ch.astype("string[pyarrow]") for ch in pd.read_csv(SRC, dtype=str, chunksize=1_000_000)],
+                   ignore_index=True)
+else:
+    df = pd.read_csv(SRC, dtype=str)
 df.columns = ["ts", "from_bank", "from_acct", "to_bank", "to_acct", "amt_recv", "cur_recv",
               "amt_paid", "cur_paid", "fmt", "label"]
 df["ts"] = pd.to_datetime(df["ts"], format="%Y/%m/%d %H:%M")
@@ -36,9 +40,19 @@ for cur in df.cur_paid.unique():
 df["usd"] = df["amt_paid"] * df["cur_paid"].map(rates)
 
 # --- account index
-accts = pd.Index(pd.unique(np.concatenate([df.src.values, df.dst.values])))
-df["s"] = accts.get_indexer(df.src).astype(np.int32)
-df["d"] = accts.get_indexer(df.dst).astype(np.int32)
+if os.environ.get("MULE_LOWMEM") == "1":     # same first-appearance order as pd.unique, without Python string objects
+    import pyarrow as pa, pyarrow.compute as pc
+    _ca = lambda v: pa.chunked_array(pa.array(v.array)).cast(pa.large_string()).combine_chunks()
+    enc = pc.dictionary_encode(pa.concat_arrays([_ca(df.src), _ca(df.dst)]))
+    idx = enc.indices.to_numpy(zero_copy_only=False).astype(np.int32)
+    accts = pd.Index(enc.dictionary.to_pylist())
+    df["s"] = idx[:len(df)]; df["d"] = idx[len(df):]
+    del enc, idx
+    df = df.drop(columns=["from_acct", "to_acct"])
+else:
+    accts = pd.Index(pd.unique(np.concatenate([df.src.values, df.dst.values])))
+    df["s"] = accts.get_indexer(df.src).astype(np.int32)
+    df["d"] = accts.get_indexer(df.dst).astype(np.int32)
 df = df.sort_values("ts").reset_index(drop=True)
 t0 = df.ts.min()
 df["t_min"] = ((df.ts - t0).dt.total_seconds() // 60).astype(np.int32)

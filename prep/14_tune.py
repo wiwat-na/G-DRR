@@ -134,13 +134,14 @@ for c, seed in itertools.product([1.0, 0.10, 0.01], TSEEDS):
         RN = U[pu < thr]
         if len(RN) < 1000:
             RN = U[pu < np.quantile(pu, 0.5)]
-        res["Spy2step"] = bag(lab, RN, rs, seed, hp)
-        res["InvFL-hard"] = bag(lab, U[~core[U]], rs, seed, hp)
+        if os.environ.get("MULE_TUNE_CORE") != "1":   # v3.1 engineering: Spy2step/InvFL-hard params are not used by p3_gate
+            res["Spy2step"] = bag(lab, RN, rs, seed, hp)
+            res["InvFL-hard"] = bag(lab, U[~core[U]], rs, seed, hp)
         for m, sc in res.items():
             yt = yva[Cva][keep]    # true labels of the validation window (only for checking PU-AUROC, never for selection)
             rows.append(dict(method=m, c=c, seed=seed, **hp, n_val_pos=int(yv.sum()), pu_auroc=roc_auc_score(yv, sc[keep]),
                              true_auroc=roc_auc_score(yt, sc[keep]), true_auprc=average_precision_score(yt, sc[keep])))
-        print(f"c={c} seed={seed} {hp} " + " ".join(f"{m}={rows[-4 + j]['pu_auroc']:.4f}" for j, m in enumerate(res)),
+        print(f"c={c} seed={seed} {hp} " + " ".join(f"{m}={rows[-len(res) + j]['pu_auroc']:.4f}" for j, m in enumerate(res)),
               f"t={time.time() - t0:.0f}s", flush=True)
     pd.DataFrame(rows).to_csv(OUTCSV, index=False)
 
