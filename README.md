@@ -1,18 +1,53 @@
-# G-DRR: gated density re-ranking for positive-unlabelled fraud detection
+# G-DRR: when density re-ranking helps or harms positive-unlabelled fraud detection
 
-Code, results and figures for the paper
+Code, protocols and run-level results for the paper
 
-> **When Should a Label-Free Density Filter Re-rank Fraud Alerts? A Self-Validated Gate for Positive-Unlabelled Detection.** Wiwat Sriphum and Mehtabhorn Obthong. Submitted to *Applied Soft Computing*, 2026.
+> **Predicting when density re-ranking helps or harms positive-unlabelled fraud detection: a pre-specified test on unseen transaction graphs.** Wiwat Sriphum and Mehtabhorn Obthong. Submitted to *Machine Learning with Applications*, 2026.
 
-Fraud and money-mule detectors are trained with few, late labels, so they are positive-unlabelled (PU) rankers. A label-free density filter that demotes entities in the dense "ordinary" region of the feature space can help such rankers when labels are scarce, but hurts when labels are plentiful and fails when illicit entities sit in dense regions. **G-DRR** decides from training-window PU data alone whether, and how strongly, to apply such a filter:
+Release v1.1.0 is the version that matches the submitted manuscript. Archive (all versions): https://doi.org/10.5281/zenodo.25038251. How to cite: see `CITATION.cff`.
 
-1. **SMR-FLOPTICS** computes a label-free density rank D(x) on sparse, shifted grids (resolutions 25/50/100, two shifts) of a 2-D PCA embedding.
-2. A **graded core penalty** D'(x) = clip((D - q)/(1 - q), 0, 1), with q = 1 - core fraction, penalises only the densest part of the training distribution.
-3. The **gate** picks λ in {0, 0.05, 0.1, 0.2, 0.3, 0.5, 1.0} by PU average precision of out-of-fold scores and switches the filter on only if the 2.5th percentile of a paired bootstrap of the gain is above zero. The test ranking is rank(f(x)) - λ D'(x). The default in `gdrr/` is the revised rule selected in the paper (Section 5.8): out-of-fold scores of the same learner that is re-ranked, and 2,000 replicates drawn from the same sample used for selection. The bound is a conservative decision threshold, not a confidence interval with guaranteed coverage.
+The paper asks when a label-free density penalty, applied to a positive-unlabelled (PU) fraud ranker, improves or degrades the alert ranking, and whether this can be predicted from training-window data before deployment. It has a development stage (HI-Small, LI-Small, PaySim, Elliptic; 144 runs) and a confirmatory stage on two larger AMLworld graphs (HI-Medium, LI-Medium; 72 runs) run once under an internally frozen protocol.
 
-The gate is filter-agnostic: `choose_lambda` accepts any penalty in [0, 1] (kNN, DBSCAN, OPTICS, ...).
+## This version (v1.1.0, manuscript submitted to MLWA): where things are
 
-## Quick start
+| Item | Path |
+|---|---|
+| Frozen protocol v3 and amendment v3.1 (hypotheses H1-H5, rules R/Rc/LR) | `experiments/PROTOCOL_v3.md`, `PROTOCOL_v3_frozen.sha256`, `PROTOCOL_v3.1.md`, `PROTOCOL_v3.1_frozen.sha256` (`sha256sum -c`) |
+| Run scripts (development and confirmatory, no delay, seeds 0-8) | `experiments/p3_gate.py`, `p3_paysim.py`, `p3_elliptic.py`, `diag_v31.py`, `run_v31.sh`, `run_v31_resume.sh` |
+| Frozen condition model (rule LR) and development runs | `results_v31/v31_condition_model.json`, `results_v31/v31_dev_runs.csv`, `results_v31/v31_dev_lodo.csv` |
+| Confirmatory per-run results | `results_v3/gatecmp_v31_{him,lim}.csv`, `gatecmp_decisions_v31_{him,lim}.csv`, `v31_test_runs.csv` |
+| Pre-specified analyses (Tables 3 and 5) | `analysis/v31_conditions.py`, `analysis/v3_test.py` -> `results_v3/v31_test_conditions.json`, `v3_hypotheses.json` |
+| Descriptive tables written after the confirmatory run (Tables 1, 2, 4) | `analysis/v31_cond_tables.py`, `analysis/v31_tables.py` -> `results_v3/v31_cond_tables.csv`, `v31_tables_medium.csv` |
+| Expected PU average precision: Monte Carlo checks (Section 3) | `analysis/puap_check.py`, `analysis/puap_sim2.py` -> `results_v3/puap_sim2.csv` |
+| Exploratory fixed-count and matched graded-kNN runs (Appendix E) | `experiments/PLAN_exploratory_2026-12-11.md` (hashed before running), `experiments/p3_fixed.py`, `run_fixed.sh`, `analysis/fx_summary.py`, `analysis/fx_appendix.py` (Tables E1-E2) -> `results_fx/` |
+| Figures 1-2 (script names kept from an earlier draft) | `analysis/fig_eswa_pipeline.py`, `analysis/fig_eswa_effects.py` |
+| Engineering log (one change after the freeze) | `results_v31/ENGINEERING_LOG.md` |
+| Round 3 (12 Dec 2026, exploratory, hashed before running): second learner (Section 6.5, Table 7), feature-dependent labelling (Appendix F), Elliptic local-only features (Appendix D), extended PU-AP simulation (Section 3) | `experiments/PLAN_round3_2026-12-12.md` + `.sha256`, `PLAN_round3_addendum.sha256`; `experiments/lr_learner.py`, `p4_aml.py`, `p4_paysim.py`, `p4_elliptic.py`, `p4_elliptic_local.py`, `prep/15_tune_lr.py`, `run_round3.sh`, `run_round3_local.sh`; `analysis/r3_learner_tables.py`, `r3_learner_md.py`, `r3_sar.py`, `puap_sim3.py`; per-run outputs in `results_r3/`, tables in `results_v31/r3_learner.{csv,md}`, `results_v31/r3_sar.csv` |
+
+Commands (from the repository root, after the per-run CSVs exist):
+
+```bash
+python analysis/v31_cond_tables.py results_v3/v31_cond_tables.csv
+python analysis/v31_tables.py results_v3 results_v31/v31_condition_model.json results_v3/v31_tables_medium.csv
+python analysis/puap_sim2.py
+python analysis/fx_summary.py results_fx results_fx results_fx/fx
+python analysis/r3_learner_tables.py results_v31/r3_learner; python analysis/r3_learner_md.py results_v31/r3_learner.csv
+python analysis/r3_sar.py results_v31 results_r3 results_v31/r3_sar
+python analysis/puap_sim3.py
+python analysis/fig_eswa_effects.py; python analysis/fig_eswa_pipeline.py
+```
+
+The shell scripts record the directories of our own run environment; change the `cd` paths to your layout. AMLworld HI-Medium and LI-Medium (`HI-Medium_Trans.csv`, `LI-Medium_Trans.csv` and the pattern files) come from the same Kaggle dataset as the Small graphs; only days 1-10 are used.
+
+### Verifying the frozen files
+
+From the repository root: `sha256sum -c experiments/PROTOCOL_v3.1_frozen.sha256` and `sha256sum -c experiments/PLAN_round3_addendum.sha256`. Expected results: every file matches except `prep/14_tune.py` (a switch that skips tuning of two unused learners, added after the freeze; see `results_v31/ENGINEERING_LOG.md`), and the four `raw/*Medium*` data files, which are not redistributed. In `PROTOCOL_v3_frozen.sha256`, `experiments/p3_gate.py` also differs, because one row recording the three observables was added before the v3.1 freeze, which covers the version used. The older manifests (`PROTOCOL_v2*`, run from `experiments/`, and `PLAN_round3_2026-12-12.sha256`) record files that were later amended; the amendments are logged in those protocols, in the engineering log and in the addendum manifest.
+
+## Earlier version (gated re-ranker, Applied Soft Computing draft)
+
+The rest of this README describes the earlier version of the study, whose code is kept unchanged so that its hashed protocols still verify.
+
+### Quick start
 
 ```bash
 pip install -r requirements.txt
@@ -28,7 +63,7 @@ lam, info = choose_lambda(z_oof, s_train, pen_tr)               # z_oof: out-of-
 ranking = rerank(test_scores, graded_penalty(af.density(Z_test)[0], 0.2), lam)
 ```
 
-## Repository layout
+### Repository layout
 
 | Path | Contents |
 |---|---|
@@ -44,7 +79,7 @@ ranking = rerank(test_scores, graded_penalty(af.density(Z_test)[0], 0.2), lam)
 
 "AFL" in the experiment scripts and CSVs is the working name of SMR-FLOPTICS; `BaggingPU+AFL-gated` is G-DRR.
 
-## Data
+### Data
 
 The data sets are public and are not redistributed here:
 
@@ -52,7 +87,7 @@ The data sets are public and are not redistributed here:
 - PaySim: https://www.kaggle.com/datasets/ealaxi/paysim1
 - Elliptic: https://www.kaggle.com/datasets/ellipticco/elliptic-data-set
 
-## Reproducing the results
+### Reproducing the results
 
 Everything needed is in this repository. Put the raw files in `./raw` (`HI-Small_Trans.csv`, `HI-Small_Patterns.txt`, `LI-Small_Trans.csv`, `LI-Small_Patterns.txt`, the PaySim CSV and the `elliptic_bitcoin_dataset/` folder), then run from the repository root:
 
@@ -82,8 +117,8 @@ Multi-threaded LightGBM is not bit-for-bit deterministic, so re-runs can differ 
 ```bibtex
 @unpublished{gdrr2026,
   author = {Sriphum, Wiwat and Obthong, Mehtabhorn},
-  title  = {When Should a Label-Free Density Filter Re-rank Fraud Alerts? A Self-Validated Gate for Positive-Unlabelled Detection},
-  note   = {Submitted to Applied Soft Computing},
+  title  = {When does density re-ranking help or harm positive-unlabelled fraud detection? A theory-supported empirical study},
+  note   = {Submitted to Expert Systems with Applications},
   year   = {2026}
 }
 ```

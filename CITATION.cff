@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this code or these results, please cite the archived software and the paper."
+title: "G-DRR: when density re-ranking helps or harms positive-unlabelled fraud detection"
+version: 1.1.0
+date-released: 2026-12-18
+doi: 10.5281/zenodo.25038251
+repository-code: "https://github.com/wiwat-na/G-DRR"
+authors:
+  - family-names: Sriphum
+    given-names: Wiwat
+    affiliation: "Mahasarakham University"
+  - family-names: Obthong
+    given-names: Mehtabhorn
+    affiliation: "Mahasarakham University"
+preferred-citation:
+  type: article
+  title: "Predicting when density re-ranking helps or harms positive-unlabelled fraud detection: a pre-specified test on unseen transaction graphs"
+  authors:
+    - family-names: Sriphum
+      given-names: Wiwat
+    - family-names: Obthong
+      given-names: Mehtabhorn
+  journal: "Machine Learning with Applications (submitted)"
+  year: 2026
